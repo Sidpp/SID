@@ -16,12 +16,9 @@ const DesignSection = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (prefersReducedMotion) {
-      return;
-    }
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Title animation with mask effect
       gsap.fromTo(
         titleRef.current,
         { y: 30, opacity: 0 },
@@ -37,7 +34,6 @@ const DesignSection = () => {
         },
       );
 
-      // Cascade reveal for grid items
       const gridItems = gridRef.current?.querySelectorAll(".design-tile");
       if (gridItems) {
         gridItems.forEach((item, index) => {
@@ -63,25 +59,9 @@ const DesignSection = () => {
     return () => ctx.revert();
   }, []);
 
-  // Null check: if config is empty, return null
   if (!designConfig.sectionTitle && designConfig.items.length === 0) {
     return null;
   }
-
-  const handleTileHover = (id: number | null) => {
-    setHoveredItem(id);
-  };
-
-  const getSizeClasses = (size: string) => {
-    switch (size) {
-      case "tall":
-        return "row-span-2";
-      case "wide":
-        return "col-span-2";
-      default:
-        return "";
-    }
-  };
 
   return (
     <section
@@ -90,7 +70,7 @@ const DesignSection = () => {
       className="relative py-20 lg:py-32 bg-white"
     >
       <div className="max-w-[1600px] mx-auto px-6 lg:px-12">
-        {/* Title with mask effect */}
+        {/* Title */}
         <div ref={titleRef} className="mb-12 lg:mb-16">
           <h2 className="font-oswald font-extralight text-5xl lg:text-6xl xl:text-8xl text-brand-text relative inline-block">
             {designConfig.sectionTitle}
@@ -98,7 +78,7 @@ const DesignSection = () => {
           </h2>
         </div>
 
-        {/* Mosaic Grid */}
+        {/* Clean uniform 3-column grid — no gaps, no span issues */}
         <div
           ref={gridRef}
           className="grid grid-cols-2 lg:grid-cols-3 gap-1 lg:gap-2"
@@ -106,14 +86,11 @@ const DesignSection = () => {
           {designConfig.items.map((item) => (
             <div
               key={item.id}
-              className={`design-tile group relative overflow-hidden cursor-hover ${getSizeClasses(item.size)}`}
-              style={
-                item.gridColumn ? { gridColumn: item.gridColumn } : undefined
-              }
-              onMouseEnter={() => handleTileHover(item.id)}
-              onMouseLeave={() => handleTileHover(null)}
+              className="design-tile group relative overflow-hidden cursor-hover"
+              onMouseEnter={() => setHoveredItem(item.id)}
+              onMouseLeave={() => setHoveredItem(null)}
             >
-              {/* Image - Grayscale to Color */}
+              {/* Image */}
               <div className="relative aspect-square overflow-hidden">
                 <img
                   src={item.image}
@@ -125,7 +102,7 @@ const DesignSection = () => {
                   }`}
                 />
 
-                {/* Magnifier effect overlay */}
+                {/* Hover overlay */}
                 <div
                   className={`absolute inset-0 bg-brand-pure-black/60 flex flex-col justify-end p-4 lg:p-6 transition-opacity duration-500 ${
                     hoveredItem === item.id ? "opacity-100" : "opacity-0"
@@ -141,17 +118,6 @@ const DesignSection = () => {
                   )}
                 </div>
               </div>
-
-              {/* Push effect on neighbors */}
-              <style>
-                {hoveredItem === item.id
-                  ? `
-                  .design-tile:not(:hover) {
-                    transform: scale(0.98);
-                  }
-                `
-                  : ""}
-              </style>
             </div>
           ))}
         </div>

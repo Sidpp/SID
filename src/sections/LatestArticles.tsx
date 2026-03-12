@@ -77,7 +77,7 @@ const LatestArticles = () => {
   return (
     <section id="projects" ref={sectionRef} className="relative">
       {/* Section title */}
-      <div className="max-w-[1600px] mx-auto px-6 lg:px-12 pt-20 lg:pt-32">
+      <div className="max-w-[1600px] mx-auto px-6 lg:px-12 pt-4 sm:pt-6 lg:pt-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12 lg:mb-20">
           <h2 className="font-oswald font-light text-4xl lg:text-5xl xl:text-6xl text-brand-text">
             {latestArticlesConfig.sectionTitle}

@@ -6,6 +6,16 @@ import { lifestyleConfig } from "@/config";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Fixed grid positions — 3 columns, 2 rows, evenly spaced
+const GRID_POSITIONS = [
+  { x: 2, y: 2 }, // row 1, col 1
+  { x: 35, y: 2 }, // row 1, col 2
+  { x: 68, y: 2 }, // row 1, col 3
+  { x: 2, y: 50 }, // row 2, col 1
+  { x: 35, y: 50 }, // row 2, col 2
+  { x: 68, y: 50 }, // row 2, col 3
+];
+
 const LifestyleSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -18,12 +28,9 @@ const LifestyleSection = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (prefersReducedMotion) {
-      return;
-    }
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Title animation
       gsap.fromTo(
         titleRef.current,
         { y: 50, opacity: 0 },
@@ -39,7 +46,6 @@ const LifestyleSection = () => {
         },
       );
 
-      // Cards fly in animation
       const cards =
         cardsContainerRef.current?.querySelectorAll(".lifestyle-card");
       if (cards) {
@@ -49,12 +55,7 @@ const LifestyleSection = () => {
 
           gsap.fromTo(
             card,
-            {
-              z: -500,
-              rotateZ: randomRotation,
-              opacity: 0,
-              x: randomX,
-            },
+            { z: -500, rotateZ: randomRotation, opacity: 0, x: randomX },
             {
               z: 0,
               rotateZ: lifestyleConfig.articles[index]?.rotation || 0,
@@ -106,7 +107,6 @@ const LifestyleSection = () => {
     }
   };
 
-  // Null check: if config is empty, return null
   if (!lifestyleConfig.sectionTitle && lifestyleConfig.articles.length === 0) {
     return null;
   }
@@ -115,13 +115,13 @@ const LifestyleSection = () => {
     <section
       ref={sectionRef}
       id="skills"
-      className="relative py-20 lg:py-32 overflow-hidden"
+      className="relative py-6 sm:py-12 lg:py-16 overflow-hidden"
     >
       <div className="max-w-[1600px] mx-auto px-6 lg:px-12">
         {/* Header */}
         <div
           ref={titleRef}
-          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12 lg:mb-20"
+          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 lg:mb-12"
         >
           <h2 className="font-oswald font-light text-4xl lg:text-5xl xl:text-6xl text-brand-text">
             {lifestyleConfig.sectionTitle}
@@ -134,25 +134,21 @@ const LifestyleSection = () => {
           </a>
         </div>
 
-        {/* Scattered Cards */}
+        {/* Scattered Cards — evenly spaced 3x2 grid */}
         <div
           ref={cardsContainerRef}
-          className="relative min-h-[850px] lg:min-h-[900px] perspective-2000"
+          className="relative min-h-[800px] lg:min-h-[860px] perspective-2000"
         >
           {lifestyleConfig.articles.map((article, index) => {
-            // Calculate grid position with scatter effect
-            const col = index % 3;
-            const row = Math.floor(index / 3);
-            const baseX = col * 33;
-            const baseY = row * 50;
+            const pos = GRID_POSITIONS[index] ?? { x: 0, y: 0 };
 
             return (
               <div
                 key={article.id}
                 className="lifestyle-card absolute cursor-hover preserve-3d"
                 style={{
-                  left: `${baseX + article.position.x / 10}%`,
-                  top: `${baseY + article.position.y / 5}%`,
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
                   transform: `rotateZ(${article.rotation}deg)`,
                   zIndex:
                     activeCard === article.id
@@ -171,7 +167,7 @@ const LifestyleSection = () => {
                 }}
                 onClick={() => handleCardClick(article.id)}
               >
-                <div className="w-[240px] sm:w-[280px] lg:w-[300px] bg-white p-3 shadow-xl">
+                <div className="w-[220px] sm:w-[260px] lg:w-[280px] bg-white p-3 shadow-xl">
                   {/* Image */}
                   <div className="aspect-[2/3] overflow-hidden mb-3">
                     <img
@@ -192,12 +188,10 @@ const LifestyleSection = () => {
                   </div>
                 </div>
 
-                {/* Gloss effect overlay */}
+                {/* Gloss effect */}
                 <div
                   className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent pointer-events-none"
-                  style={{
-                    transform: "translateZ(1px)",
-                  }}
+                  style={{ transform: "translateZ(1px)" }}
                 />
               </div>
             );

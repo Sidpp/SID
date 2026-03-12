@@ -44,21 +44,23 @@ export const useCustomCursor = () => {
 
     const animate = () => {
       // Smooth interpolation for dot
-      dotPos.current.x += (mousePos.current.x - dotPos.current.x) * 0.2;
-      dotPos.current.y += (mousePos.current.y - dotPos.current.y) * 0.2;
+      dotPos.current.x += (mousePos.current.x - dotPos.current.x) * 0.9;
+      dotPos.current.y += (mousePos.current.y - dotPos.current.y) * 0.9;
 
       // Slower interpolation for ring
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.1;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.1;
+      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.7;
+      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.7;
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate(${dotPos.current.x - 3}px, ${dotPos.current.y - 3}px)`;
+        dotRef.current.style.backgroundColor = "#989898";
       }
       if (ringRef.current) {
         const size = isHovering ? 48 : 32;
         ringRef.current.style.transform = `translate(${ringPos.current.x - size / 2}px, ${ringPos.current.y - size / 2}px)`;
         ringRef.current.style.width = `${size}px`;
         ringRef.current.style.height = `${size}px`;
+        ringRef.current.style.borderColor = "#787878";
       }
 
       rafId.current = requestAnimationFrame(animate);
